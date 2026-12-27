@@ -14,6 +14,12 @@ python director.py examples/crossing_guard.json --out build
 
 Then open `build/board.html` in your browser.
 
+For hands, eyes, and a handoff, build the second example and open `build/crane/board.html`:
+
+```
+python director.py examples/paper_crane.json --out build/crane
+```
+
 ## Direct your own scene
 
 Open this repo in [Claude Code](https://claude.com/claude-code) and describe a scene in one line:
@@ -55,15 +61,20 @@ Every frame number in a plan counts from the start of the film, not the start of
 | `framing` `from_frame`, `to_frame` | The end is exclusive here too. |
 | `beats` `frame` | One frame inside the shot, before `end_frame`. |
 | `via` `frame` (blocking and camera) | A key strictly between the shot's start and end. |
+| `acting` and `offering` frames | Any frame from 0 to `total_frames` − 1. These tracks run across cuts. |
 
 The `start` and `end` poses take no frame number. `end` is the state at `end_frame`, the moment of the cut, so it should match the next shot's `start`.
 
 ## What the board can show
 
-- **Poses:** `stand`, `run`, `brake`, `signal` (right hand raised), and `winded`, blended between keys. There is no walk, sit, reach, or hold.
+- **Poses:** `stand`, `run`, `brake`, `signal` (right hand raised), and `winded`, blended between keys. A `stand` that changes position walks by itself. There is no sitting or kneeling.
+- **Hands and eyes:** the optional `acting` field moves each hand to a point in the set with an `open`, `hold`, or `relax` grip, aims the pupils separately from the head, and adds blinks.
+- **One handoff:** the optional `offering` field draws a paper crane passing from one right palm to the other, plus its shadow on a door. Other hand props are not drawn.
 - **Set shapes:** `barrier`, `kerb`, and `facade`, each a straight line between two points. Actors can't cross a barrier or facade. Facades always draw behind the actors.
-- **Framing check:** only the head and chest must stay in the safe frame, and the figure must not be tiny. Feet, hands, and anything blocking the view are not checked.
-- **Notes only:** new hand props, designed shadows, and facial acting. The board draws a simple ground shadow and a gaze direction, but the rest is text you have to imagine.
+- **Framing check:** only the head and chest must stay in the safe frame, and the figure must not be tiny. Feet, hands, arm reach, and anything blocking the view are not checked.
+- **Notes only:** other hand props, other designed shadows, and facial expressions beyond gaze and blinks. These are text you have to imagine.
+
+The [directing skill](skills/anime-director/SKILL.md) shows the `acting` and `offering` format.
 
 If a story beat depends on something the board can't draw, make a separate key drawing and review it alongside the board.
 
@@ -75,6 +86,7 @@ Review is a human job. A board that builds has passed the automatic checks, but 
 2. Does every reaction come after something the actor could see or hear?
 3. Do positions, eyelines, and props match across the cut?
 4. Is there time to read each important pose?
+5. Do feet step rather than slide, arms move with the body, and eyes land on something specific?
 
 Change the plan, rebuild, and look again until you are happy with it.
 
@@ -91,8 +103,9 @@ python h3.py PLAN --out build
 The exporter is stricter than the board:
 
 - **Length:** 24 fps and 17k+5 frames, from 107 to 345. 192 fits (17 × 11 + 5). Other lengths that are exact in seconds are 141 (5.875 s), 243 (10.125 s), 294 (12.25 s), and 345 (14.375 s).
-- **Reference roles:** `character` (needs a `cast` id), `location`, and `style` (neither takes one). The board also accepts `prop` and `light`, but export rejects them. Each slot must be used by a shot, and each framed actor needs a character slot in that shot.
+- **Reference roles:** `character` needs a `cast` id; `location`, `prop`, `style`, and `light` must not have one. Each slot must be used by a shot, and each framed actor needs a character slot in that shot.
 - **Shot prompts:** use the exact cast `name`, such as "Courier", for every character the shot references. Leave out frame numbers and measurements; the exporter adds cut times itself.
+- **Acting:** `acting` and `offering` only drive the board. Describe the same hand, eye, and prop actions in the shot prompt.
 
 It writes a draft `prompt.txt`, laid out for MiniMax H3, and `references.json`, a manifest of the reference images the plan calls for. The manifest only lists them: you supply the actual images. You also run any video generation yourself, as there is no ComfyUI automation.
 

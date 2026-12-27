@@ -17,7 +17,11 @@ ASSUMPTIONS
 - The 180-degree line is the plan's explicit "axis"; it is not inferred. As a second guard,
   the left/right screen order of visible cast is compared across each cut.
 - Performers are upright and their feet are on z = 0. Framing checks use head and chest only.
-  Occlusion, acting and the truth of free text (prompts, notes) are not checked.
+  Occlusion, arm reach and the truth of free text (prompts, notes) are not checked.
+- "acting" (optional) holds hand, gaze and blink tracks per cast id, in film frames. Values ease
+  smoothly between keys and hold before the first and after the last. Hands are world positions.
+- "offering" (optional) is a paper crane passed between right palms at its "transfer" frame.
+- gait.js and rig.js sit beside this file and are embedded in the board.
 - A deliberate discontinuity must be listed in the incoming shot's "declared_breaks".
 - Reference slots are descriptions. Their "file" value is never opened.
 - Extra keys are rejected to catch typos, except keys starting with "x_".
@@ -40,6 +44,8 @@ LOOK_TOLERANCE = 15.0    # degrees off target on an attention beat
 SAFE = 0.95              # usable part of the half-frame
 MIN_FIGURE = 0.08        # smallest readable figure, as a fraction of frame height
 NEAR = 0.1               # near plane, metres
+PALM_TOLERANCE = 0.01    # metres between the two palms at a transfer
+SCRIPTS = [Path(__file__).resolve().with_name(name) for name in ("gait.js", "rig.js")]  # in load order
 
 EASES = {
     "linear": lambda u: u,
@@ -167,6 +173,15 @@ SHOT = _obj({
                                    "reason": TEXT}, {"cast": ID})),
 })
 
+_HAND = _list(_obj({"frame": FRAME, "pos": VEC3, "grip": _choice("open", "hold", "relax"),
+                    "weight": _num(0, 1)}), 1)
+ACTING = _obj({}, {
+    "right": _HAND, "left": _HAND, "blink": _list(FRAME),
+    "gaze": _list(_obj({"frame": FRAME, "pitch": _num(-90, 90), "yaw": _num(-360, 360)}), 1),
+})
+OFFERING = _obj({"kind": _choice("crane"), "giver": ID, "receiver": ID, "transfer": FRAME,
+                 "door": ID, "handle": VEC3, "shadow": VEC3, "appear": FRAME})
+
 PLAN = _obj({
     "schema_version": _num(1, 1, whole=True), "title": TEXT, "logline": TEXT,
     "fps": _num(1, 120, whole=True), "duration_seconds": _num(0.04, 1000),
@@ -186,7 +201,7 @@ PLAN = _obj({
                                    "role": _choice("character", "location", "prop", "style", "light")},
                                   {"cast": ID})),
     "shots": _list(SHOT, 1),
-})
+}, {"acting": _map(ACTING, 0), "offering": OFFERING})
 
 
 # --- Motion and projection ----------------------------------------------------------
@@ -222,6 +237,15 @@ def actor_at(shot, cast_id, frame):
     return {"pos": _mix(a["pos"], b["pos"], u),
             "facing": a["facing"] + _turn(a["facing"], b["facing"]) * u,
             "look": _look(a) + _turn(_look(a), _look(b)) * u}
+
+
+def hand_at(keys, frame):
+    """Hand target, smooth between keys and held outside them."""
+    a = next((k for k in reversed(keys) if k["frame"] <= frame), keys[0])
+    b = next((k for k in keys if k["frame"] >= frame), keys[-1])
+    gap = b["frame"] - a["frame"]
+    u = EASES["smooth"]((frame - a["frame"]) / gap) if gap > 0 else 0
+    return {"pos": _mix(a["pos"], b["pos"], u), "weight": a["weight"] + (b["weight"] - a["weight"]) * u}
 
 
 def camera_at(shot, frame):
@@ -368,6 +392,62 @@ def _check_links(plan):
                                 f"least {need} frames after its cause \"{cause['id']}\" at {cause['frame']}")
     if cursor != total:
         errs.append(f"timing: shots end at frame {cursor}, but total_frames is {total}")
+
+    def in_space(pos, where):
+        in_set(pos, where)
+        if pos[2] < 0:
+            errs.append(f"{where}: position {pos} is below the ground")
+
+    def in_film(frame, where):
+        if frame >= total:
+            errs.append(f"{where}: impossible timing, frame {frame} is outside 0-{total - 1}")
+
+    acting = plan.get("acting", {})
+    for cast_id, tracks in acting.items():
+        known_cast(cast_id, "acting")
+        for name in ("right", "left", "gaze", "blink"):
+            where, keys = f"acting.{cast_id}.{name}", tracks.get(name, [])
+            frames = keys if name == "blink" else [k["frame"] for k in keys]
+            if any(b <= a for a, b in zip(frames, frames[1:])):
+                errs.append(f"{where}: impossible timing, frames {frames} must strictly increase")
+            for frame in frames:
+                in_film(frame, where)
+            if name in ("right", "left"):
+                for key in keys:
+                    in_space(key["pos"], f"{where} frame {key['frame']}")
+
+    if "offering" in plan:
+        offer = plan["offering"]
+        giver, receiver, transfer = offer["giver"], offer["receiver"], offer["transfer"]
+        if offer["door"] not in props:
+            errs.append(f"offering: unknown door prop \"{offer['door']}\"")
+        for name in ("handle", "shadow"):
+            in_space(offer[name], f"offering.{name}")
+        for name in ("transfer", "appear"):
+            in_film(offer[name], f"offering.{name}")
+        if offer["appear"] >= transfer:
+            errs.append(f"offering: impossible timing, the shadow must appear before the transfer at {transfer}")
+        if giver == receiver:
+            errs.append("offering: giver and receiver must be different cast")
+        palms = []
+        for role, cast_id in (("giver", giver), ("receiver", receiver)):
+            where = f"offering {role} \"{cast_id}\""
+            if not known_cast(cast_id, f"offering.{role}"):
+                continue
+            for shot in shots:  # the crane is always in one of these two hands
+                if cast_id not in shot["blocking"]:
+                    errs.append(f"{where}: has no blocking in {_where(shot)}")
+            keys = acting.get(cast_id, {}).get("right")
+            if not keys:
+                errs.append(f"{where}: needs an acting \"right\" track")
+                continue
+            palm = hand_at(keys, transfer)
+            palms.append(palm["pos"])
+            if palm["weight"] < 1 - 1e-6:
+                errs.append(f"{where}: right hand weight is {palm['weight']:.2f} at transfer frame "
+                            f"{transfer}, expected 1")
+        if len(palms) == 2 and math.dist(*palms) > PALM_TOLERANCE:
+            errs.append(f"offering: right palms are {math.dist(*palms):.2f} m apart at transfer frame {transfer}")
     return errs
 
 
@@ -554,6 +634,20 @@ def load_plan(path):
         raise PlanError([f"invalid JSON: {e}"]) from None
 
 
+def _scripts():
+    """Drawing code to embed inline. A missing or unreadable file is an OSError."""
+    out = []
+    for path in SCRIPTS:
+        try:
+            code = path.read_bytes().decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise OSError(f"{path} is not UTF-8 text") from None
+        if re.search(r"</?script|<!--", code, re.I):  # would break out of the inline script element
+            raise OSError(f"{path} contains a script tag or HTML comment, so it cannot be embedded")
+        out.append(code)
+    return "\n".join(out)
+
+
 def render(plan):
     """Validate and return the whole board as one HTML string."""
     problems = validate(plan)
@@ -562,8 +656,8 @@ def render(plan):
     data = json.dumps({"plan": plan, "poses": POSES}, allow_nan=False)  # ASCII only
     for char in "<>&":  # so no plan text can close the script element
         data = data.replace(char, f"\\u{ord(char):04x}")
-    parts = {"TITLE": html.escape(plan["title"]), "DATA": data}
-    return re.sub("__(TITLE|DATA)__", lambda m: parts[m[1]], TEMPLATE)
+    parts = {"TITLE": html.escape(plan["title"]), "DATA": data, "SCRIPTS": _scripts()}
+    return re.sub("__(TITLE|DATA|SCRIPTS)__", lambda m: parts[m[1]], TEMPLATE)
 
 
 def main(argv=None):
@@ -799,6 +893,9 @@ function clip(vs) {
   });
   return out;
 }
+
+__SCRIPTS__
+
 function drawView(s, f) {
   const [g, w, h] = fit($('view')), c = camAt(s, f), L = lens(c, w, h);
   const lamp = plan.lights[s.light].key, fill = plan.lights[s.light].fill;
@@ -845,7 +942,8 @@ function drawView(s, f) {
     g.fillStyle = glow; g.fillRect(p[0] - r, p[1] - r, r * 2, r * 2);
   }
 
-  const items = [], tags = [];
+  const items = [], tags = [], offering = background => { if (plan.offering) drawOffering({s, f, g, L, c, strip, poly}, background); };
+  let deepest = -Infinity;
   for (const p of plan.set.props.filter(p => p.type === 'barrier')) {
     const mid = mix(p.a, p.b, 0.5);
     items.push([L.view([...mid, 0])[2], () => {
@@ -861,41 +959,15 @@ function drawView(s, f) {
       const d = [a.pos[0] - lx, a.pos[1] - ly].map(v => v * H / (lz - H)), t = Math.min(1, 4 / (Math.hypot(...d) || 1));
       strip([[...a.pos, 0], [a.pos[0] + d[0] * t, a.pos[1] + d[1] * t, 0]], 'rgba(5,7,14,.55)', 0.32 * L.k / depth);
     }
-    items.push([depth, () => figure(a, H, L.k / depth)]);
+    deepest = Math.max(deepest, depth);
+    items.push([depth, () => drawRig({s, id, f, a, H, px: L.k / depth, g, L, c, strip, poly})]);
     const top = L.view([...a.pos, H + 0.32]);
     if (top[2] > NEAR) { const p = L.scr(top); if (p[0] > 0 && p[0] < w) tags.push([p[0], Math.max(14, p[1]), a.who.name, a.who.color]); }
   }
 
-  /* Jointed figure in local axes: fw = facing, rt = the performer's right, z = up. */
-  function figure(a, H, px) {
-    const q = a.q, t = f / plan.fps, phase = t * TAU * 1.45, swing = Math.sin(phase) * q.stride;
-    const cos = Math.cos(a.facing * RAD), sin = Math.sin(a.facing * RAD), breath = Math.sin(t * TAU * 0.8) * q.breath * 0.01;
-    const J = (fw, rt, z) => [a.pos[0] + (cos * fw + sin * rt) * H, a.pos[1] + (sin * fw - cos * rt) * H, z * H];
-    const hip = 0.5 - 0.1 * q.crouch + Math.abs(Math.cos(phase)) * q.stride * 0.03;
-    const sf = Math.sin(q.lean) * 0.31, sz = hip + Math.cos(q.lean) * 0.31 + breath;
-    const hf = Math.sin(q.lean) * 0.43, hz = hip + Math.cos(q.lean) * 0.43 + breath;
-    const col = a.who.color, limbs = [];
-    const farSide = L.view(J(0, 1, 0.5))[2] > L.view(J(0, -1, 0.5))[2] ? 1 : -1;
-    for (const side of [farSide, -farSide]) {
-      const tone = shade(col, side === farSide ? 0.55 : 0.85), m = side * swing;
-      const foot = [m * 0.3 + q.plant * (0.16 + side * 0.08), 0.025 + Math.max(0, -m) * 0.17];
-      limbs.push([[J(0, side * 0.05, hip), J(foot[0] / 2 + 0.03 + 0.08 * q.crouch + 0.1 * Math.abs(m), side * 0.05, (hip + foot[1]) / 2 + 0.02), J(foot[0], side * 0.05, foot[1]), J(foot[0] + 0.07, side * 0.05, foot[1])], 0.075, tone]);
-      const up = side === 1 ? q.arm : 0;
-      const hand = mix([sf - m * 0.22 + q.plant * 0.16 + 0.02, sz - 0.33 + 0.14 * q.stride], [sf + 0.24, sz + 0.2], up);
-      const elbow = mix([sf - m * 0.12 - 0.04, sz - 0.18], [sf + 0.2, sz + 0.02], up);
-      limbs.push([[J(sf, side * 0.1, sz), J(elbow[0], side * 0.13, elbow[1]), J(hand[0], side * 0.12, hand[1])], 0.055, tone]);
-      if (up > 0.05) limbs.push([[J(hand[0], side * 0.12, hand[1]), J(hand[0] + 0.01, side * 0.12, hand[1] + 0.05)], 0.075, '#ffffff']);
-    }
-    if (a.who.silhouette === 'pack') limbs.push([[J(sf * 0.4 - 0.13, 0, hip + 0.12), J(sf - 0.13, 0, sz - 0.03)], 0.17, shade(col, 0.45)]);
-    limbs.push([[J(0, 0, hip), J(sf, 0, sz - 0.03)], 0.17, col]);
-    const lc = Math.cos(a.look * RAD) * H, ls = Math.sin(a.look * RAD) * H, head = J(hf, 0, hz);
-    const face = (m, z) => [head[0] + lc * m, head[1] + ls * m, head[2] + z * H];
-    limbs.push([[head, face(0.005, 0)], 0.135, col], [[face(0.05, -0.01), face(0.085, -0.012)], 0.035, '#fff3df']);
-    if (a.who.silhouette === 'cap') limbs.push([[face(-0.06, 0.055), face(0.11, 0.05)], 0.045, shade(col, 0.45)]);
-    for (const [pts, wide] of limbs) strip(pts, '#0a0c13', wide * H * px + 4);
-    for (const [pts, wide, tone] of limbs) strip(pts, tone, wide * H * px);
-  }
+  items.push([deepest + 1e-6, () => offering(true)]);  // over anything behind the cast, under every actor
   items.sort((a, b) => b[0] - a[0]).forEach(i => i[1]());
+  offering(false);
 
   const edge = g.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.65);
   edge.addColorStop(0, 'rgba(8,10,18,0)'); edge.addColorStop(1, 'rgba(8,10,18,.6)');

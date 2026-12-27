@@ -4,6 +4,7 @@ When the user asks in plain language to direct, stage, storyboard, review, or re
 
 - Do not export prompts until the user approves the current board.
 - Never render video or call a generation service.
+- Direct hands, eyes, blinks, and the crane handoff with the plan's `acting` and `offering` fields. Do not edit `director.py` to stage a scene.
 - Keep user scenes in `plans/`, which git ignores. Do not copy them into tracked files.
 
 For other work in this repo, such as code or docs, the skill is not needed.

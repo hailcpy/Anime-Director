@@ -20,7 +20,7 @@ Run all commands from the repo root.
 
 ## 1. Read the contract
 
-Read `examples/crossing_guard.json` for field names, nesting, units, and coordinates. Then skim the validation in `director.py` for required fields and allowed values.
+Read `examples/crossing_guard.json` for field names, nesting, units, and coordinates, and `examples/paper_crane.json` for hands, eyes, and a handoff. Then skim the validation in `director.py` for required fields and allowed values.
 
 - Follow that shape exactly and do not invent fields. If a decision below has no field, put it in the closest descriptive one or leave it out.
 - Copy the structure, never the story, staging, or timings.
@@ -31,13 +31,53 @@ Read `examples/crossing_guard.json` for field names, nesting, units, and coordin
 - `start_frame`/`end_frame` and framing `from_frame`/`to_frame` are end-exclusive. A shot from 0 to 84 covers 0–83, and the next starts at 84.
 - A beat's `frame` must be at or after `start_frame` and before `end_frame`. A `via` key's `frame` (blocking or camera) must fall strictly between them.
 - `start` and `end` poses take no frame. `end` is the state at `end_frame`, so match it to the next shot's `start`.
+- `acting` and `offering` frames run from 0 to `total_frames` − 1 and carry across cuts.
 
 **What the board can show:**
 
-- Five poses: `stand`, `run`, `brake`, `signal` (right hand raised), `winded`. There is no walk, sit, reach, or hold.
+- Five poses: `stand`, `run`, `brake`, `signal` (right hand raised), `winded`. A `stand` that changes position walks by itself. There is no sitting or kneeling.
+- Hand targets, grips, pupil direction, and blinks, through `acting`.
+- One paper crane passing between right palms, with its shadow on a door, through `offering`.
 - Three straight-line set shapes: `barrier`, `kerb`, `facade`. Actors cannot cross a barrier or facade, and facades always draw behind them.
-- Framing checks cover head, chest, and minimum figure size only, not feet, hands, or occlusion.
-- New hand props, designed shadows, and facial acting are notes only. Put them in `action`, beat notes, `lighting_note`, or `secondary_motion`; `state` values are not displayed.
+- Framing checks cover head, chest, and minimum figure size only, not feet, hands, arm reach, or occlusion.
+- Other hand props, other designed shadows, and facial expressions are notes only. Put them in `action`, beat notes, `lighting_note`, or `secondary_motion`; `state` values are not displayed.
+
+**Acting tracks** are optional, top-level, and keyed by cast id. Include only the tracks a beat needs:
+
+```json
+"acting": {
+  "giver": {
+    "right": [
+      { "frame": 24, "pos": [0.1, -0.2, 0.9], "grip": "hold", "weight": 0 },
+      { "frame": 40, "pos": [0.3, 0.0, 1.2], "grip": "hold", "weight": 1 }
+    ],
+    "gaze": [
+      { "frame": 30, "pitch": -20, "yaw": 12 },
+      { "frame": 36, "pitch": 0, "yaw": 12 }
+    ],
+    "blink": [33]
+  }
+}
+```
+
+- `right` and `left` move the actor's own right and left hand. `pos` is in world metres, not relative to the body. `grip` is `open`, `hold`, or `relax`. `weight` blends from the pose's default arm (0) to `pos` (1).
+- `gaze` aims the pupils: `pitch` is positive up, `yaw` is a world angle like `look`. `look` still turns the head.
+- `blink` lists the frames when the eyes are fully closed.
+- Frames strictly increase within a track. Motion between keys is eased, and the first and last keys hold outward to the ends of the film.
+
+**The crane handoff** is one optional top-level object:
+
+```json
+"offering": {
+  "kind": "crane", "giver": "giver", "receiver": "receiver", "transfer": 150,
+  "door": "stair_door", "handle": [2.8, 0.3, 1.0], "shadow": [2.6, 0.7, 1.1], "appear": 40
+}
+```
+
+- `door` is a prop id. `handle` and `shadow` are world points on its face; `shadow` is the shadow's final centre.
+- The shadow fades in over the 10 frames ending at `appear`, which must come before `transfer`. Time it to the giver's arm reaching full extension.
+- At `transfer`, both `right` tracks need the same `pos` with `weight` 1.
+- Giver and receiver both need blocking in every shot, because the crane is always in one of their hands.
 
 **Existing plan:** read it, apply any changes the user asked for, then go to *Build* in step 5. Always rebuild before reviewing; the files in `build/` may be stale or belong to another plan.
 
@@ -92,6 +132,30 @@ Surprise can cut anticipation short. If it does, spend the time on the aftermath
 
 **Check travel.** For each move, set start, end, distance, and frames. Speed is `distance ÷ (frames ÷ 24)`: a relaxed walk is roughly 1.2–1.5 m/s, a run about 3–6 m/s. Allow for starting and stopping. If it does not fit, change the distance or the time.
 
+**No sliding feet:**
+
+- Use `stand` at walking speed and `run` at running speed. Other poses do not step, so do not travel far in them.
+- Put a blocking key where travel starts and another where it stops. During a hold, keep `pos` identical from key to key; a small drift reads as sliding.
+- Ease into a stop with `smooth` or `out`.
+
+**No stiff arms:**
+
+- Leave arms on their default swing (no track, or `weight` 0) unless the hand has a job.
+- Start a reach with a `weight` 0 key near the resting hand, on the frame the arm begins to move. Without it, the first key's pose holds from frame 0. End with a `weight` 0 key to let go.
+- Stage it as anticipation, reach, contact, settle, usually over 10–16 frames. Use few keys, because extra ones mid-move can make it stutter.
+- Keep `pos` in reach: roughly a third of the actor's height from the shoulder, which sits at about 0.8 of it. If the target is farther, move the body. The script does not check reach.
+- Targets stay put in the world. If the actor walks or turns with a tracked hand, key the hand along with the body or drop its weight first.
+- Offset the two hands by a few frames unless they share an object.
+
+**No dead eyes:**
+
+- Give each gaze key a target. `yaw` is its bearing from the actor; `pitch` is `atan2(target height − eye height, horizontal distance)`, with eyes at about 0.93 of the actor's height.
+- Move the eyes in 2–4 frames, then hold. Start the head's `look` 2–4 frames after the eyes, then the torso.
+- Keep `gaze` near `look` once the head settles. A long sideways stare should be a choice.
+- Blink on a head turn or change of thought, never on the frame a look must be read. Space blinks unevenly, and do not blink both actors together.
+
+**A handoff** needs both palms to meet, a short shared hold, then the giver letting go. Move the receiver's eyes from the object to the giver's face only after contact is clear.
+
 ## 4. Choose the shots
 
 Each shot needs a job: *the viewer must now see ___, because ___.* If you cannot fill that in, merge or drop it. Prefer one shot. Cut only for new information, a shift of focus, or a movement that carries across.
@@ -124,7 +188,8 @@ Break continuity only on purpose, and note the reason in the plan.
 
 - In each shot `prompt`, use the exact cast `name` (not the id or only a pronoun) for every character the shot references. Do not name anyone without a character slot in that shot.
 - Put no frame numbers or measurements in `prompt`. Timing belongs in the frame fields. In `lighting_note` and `secondary_motion`, clauses containing them are dropped on export.
-- Use only the reference roles `character` (with a `cast` id), `location`, and `style` (both without one). `prop` and `light` build a board but fail export. Use every slot in at least one shot, and give each framed actor a character slot there.
+- `acting` and `offering` are not exported. Describe the same hand, eye, and prop actions in `prompt`.
+- Reference role `character` needs a `cast` id; `location`, `prop`, `style`, and `light` must not have one. Use every slot in at least one shot, and give each framed actor a character slot there.
 
 Save to `plans/<short-slug>.json`. Do not overwrite a different scene's plan.
 
@@ -145,7 +210,7 @@ Read the fresh output as a viewer with no script. Do not claim to have watched p
 3. **Focus:** is there one place to look in each beat, with a clear handover?
 4. **Continuity:** do sides, gaze, hands, props, and light survive each cut?
 5. **Timing:** can each key pose be read? Is there contrast in pace?
-6. **Body:** are weight, feet, travel speed, and silhouette believable?
+6. **Body:** are weight, feet, travel speed, and silhouette believable? Do any feet slide, arms lock, or eyes stare past their target?
 7. **Economy:** can a shot, move, or detail go?
 
 Take the highest-ranked fault, make **one fix**, rebuild, and look again. One fix means one directing decision plus the edits needed to keep the plan consistent. Stop when nothing above *Economy* fails, or after three passes. Report anything still open.

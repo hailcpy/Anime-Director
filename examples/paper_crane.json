@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "title": "Paper Crane",
+  "logline": "On a rooftop at dawn, a mechanic slipping away without a goodbye is stopped by the shadow of a paper crane, and turns back to take it.",
+  "fps": 24,
+  "duration_seconds": 8,
+  "total_frames": 192,
+  "aspect": [16, 9],
+  "cast": {
+    "mechanic": {
+      "name": "Mechanic",
+      "height": 1.74,
+      "color": "#e0b040",
+      "silhouette": "pack",
+      "description": "Tall mechanic, mustard work jacket, canvas tool bag slung from her left shoulder."
+    },
+    "colleague": {
+      "name": "Colleague",
+      "height": 1.6,
+      "color": "#4fb3a5",
+      "silhouette": "cap",
+      "description": "Slight young adult mechanic, oversized teal coveralls, soft work cap, small white paper crane in the right hand."
+    }
+  },
+  "set": {
+    "bounds": [-8, -8.5, 6, 5.5],
+    "notes": "Flat rooftop with a stair-house at screen right, its door angled toward the cameras. World is in metres: x = screen right, y = away from the cameras, z = up. The mechanic stands at the far side of the door, so the handle, her reaching hand and the crane's shadow all stay clear of her body on screen. The acting tracks drive hands, pupils and blinks; the offering track drives the crane, its shadow and the door handle. Facial expression beyond the eyes, finger detail and cloth are notes only.",
+    "props": [
+      { "id": "far_parapet", "type": "facade", "a": [-7, 3.6], "b": [5, 3.6], "height": 1, "label": "Far parapet" },
+      { "id": "stair_front", "type": "facade", "a": [2.025, 1.723], "b": [3.125, -0.182], "height": 2.4, "label": "Stair-house front" },
+      { "id": "stair_side", "type": "facade", "a": [3.125, -0.182], "b": [4.857, 0.818], "height": 2.4, "label": "Stair-house side" },
+      { "id": "stair_door", "type": "facade", "a": [2.45, 0.987], "b": [2.9, 0.207], "height": 2.05, "label": "Stair door, handle on screen-left edge" }
+    ]
+  },
+  "axis": {
+    "a": [-6, -1.235],
+    "b": [5, 1.515],
+    "note": "Line of action runs from the colleague to the mechanic. Both cameras stay on the near side, so the colleague is always screen left and the mechanic screen right."
+  },
+  "lights": {
+    "dawn_sun": {
+      "key": { "label": "Low dawn sun", "pos": [-6.59, -1.11, 1.83], "color": "#ffc58a", "kelvin": 3000 },
+      "fill": { "label": "Cool dawn sky", "color": "#6f86b8", "kelvin": 9000 },
+      "note": "The position marks the sun's direction, not a nearby lamp. It sits about 5.4 degrees up at screen left. The ray through the offered crane clears the colleague's torso and the mechanic's right side, and lands on the door beside the handle at 0.94 m high."
+    }
+  },
+  "reference_slots": [
+    { "id": "mechanic_sheet", "role": "character", "cast": "mechanic", "brief": "Turnaround plus hand-on-handle, hesitant open-palm reach and crane-in-palm poses. Eye close-ups: lowered, glancing back, lifted. Tool bag on the left shoulder.", "file": null },
+    { "id": "colleague_sheet", "role": "character", "cast": "colleague", "brief": "Turnaround plus crane held at the chest, arm offered forward at chest height, and empty hand lowering. White paper crane on the right palm.", "file": null },
+    { "id": "rooftop_plate", "role": "location", "brief": "Empty rooftop at dawn, far parapet, stair-house at screen right with a closed door and a lever handle on its screen-left edge, low sun from screen left.", "file": null },
+    { "id": "palette", "role": "style", "brief": "Flat cel shading, cool blue shade, pale gold sunlight, white kept for the crane.", "file": null }
+  ],
+  "acting": {
+    "mechanic": {
+      "right": [
+        { "frame": 0, "pos": [2.22, 0.65, 0.86], "grip": "open", "weight": 0 },
+        { "frame": 10, "pos": [2.45, 0.79, 1.07], "grip": "open", "weight": 1 },
+        { "frame": 14, "pos": [2.48, 0.83, 1.05], "grip": "hold", "weight": 1 },
+        { "frame": 46, "pos": [2.48, 0.83, 1.05], "grip": "hold", "weight": 1 },
+        { "frame": 52, "pos": [2.48, 0.83, 1.05], "grip": "relax", "weight": 1 },
+        { "frame": 62, "pos": [2.48, 0.83, 1.05], "grip": "relax", "weight": 1 },
+        { "frame": 72, "pos": [2.28, 0.6, 0.95], "grip": "relax", "weight": 0.4 },
+        { "frame": 80, "pos": [2.1, 0.6, 0.85], "grip": "relax", "weight": 0 },
+        { "frame": 142, "pos": [0.6, 0.59, 0.88], "grip": "relax", "weight": 0 },
+        { "frame": 152, "pos": [0.42, 0.45, 1.1], "grip": "open", "weight": 1 },
+        { "frame": 157, "pos": [0.46, 0.48, 1.08], "grip": "open", "weight": 1 },
+        { "frame": 164, "pos": [0.28, 0.34, 1.15], "grip": "open", "weight": 1 },
+        { "frame": 168, "pos": [0.28, 0.34, 1.15], "grip": "hold", "weight": 1 },
+        { "frame": 175, "pos": [0.42, 0.41, 1.17], "grip": "hold", "weight": 1 },
+        { "frame": 191, "pos": [0.43, 0.41, 1.18], "grip": "hold", "weight": 1 }
+      ],
+      "gaze": [
+        { "frame": 0, "pitch": -45, "yaw": 355 },
+        { "frame": 40, "pitch": -45, "yaw": 355 },
+        { "frame": 45, "pitch": -48, "yaw": 331 },
+        { "frame": 57, "pitch": -48, "yaw": 331 },
+        { "frame": 61, "pitch": -6, "yaw": 290 },
+        { "frame": 72, "pitch": -4, "yaw": 250 },
+        { "frame": 80, "pitch": -13, "yaw": 201 },
+        { "frame": 90, "pitch": -13, "yaw": 201 },
+        { "frame": 95, "pitch": -3, "yaw": 194 },
+        { "frame": 112, "pitch": -3, "yaw": 194 },
+        { "frame": 118, "pitch": -14, "yaw": 202 },
+        { "frame": 148, "pitch": -42, "yaw": 222 },
+        { "frame": 154, "pitch": -42, "yaw": 222 },
+        { "frame": 164, "pitch": -50, "yaw": 193 },
+        { "frame": 173, "pitch": -50, "yaw": 193 },
+        { "frame": 179, "pitch": -6, "yaw": 194 },
+        { "frame": 191, "pitch": -6, "yaw": 194 }
+      ],
+      "blink": [54, 92, 130]
+    },
+    "colleague": {
+      "right": [
+        { "frame": 0, "pos": [0.11, 0.21, 1.08], "grip": "hold", "weight": 1 },
+        { "frame": 24, "pos": [0.11, 0.21, 1.08], "grip": "hold", "weight": 1 },
+        { "frame": 40, "pos": [0.31, 0.09, 1.13], "grip": "open", "weight": 1 },
+        { "frame": 154, "pos": [0.31, 0.09, 1.13], "grip": "open", "weight": 1 },
+        { "frame": 164, "pos": [0.28, 0.34, 1.15], "grip": "open", "weight": 1 },
+        { "frame": 168, "pos": [0.28, 0.34, 1.15], "grip": "open", "weight": 1 },
+        { "frame": 175, "pos": [0.16, 0.25, 1.08], "grip": "relax", "weight": 1 },
+        { "frame": 191, "pos": [0.02, 0.12, 0.88], "grip": "relax", "weight": 1 }
+      ],
+      "gaze": [
+        { "frame": 0, "pitch": 3, "yaw": 14 },
+        { "frame": 112, "pitch": 3, "yaw": 14 },
+        { "frame": 148, "pitch": 9, "yaw": 14 },
+        { "frame": 154, "pitch": 9, "yaw": 14 },
+        { "frame": 160, "pitch": -38, "yaw": 14 },
+        { "frame": 170, "pitch": -38, "yaw": 14 },
+        { "frame": 176, "pitch": 9, "yaw": 14 },
+        { "frame": 191, "pitch": 9, "yaw": 14 }
+      ],
+      "blink": [20, 104]
+    }
+  },
+  "offering": {
+    "kind": "crane",
+    "giver": "colleague",
+    "receiver": "mechanic",
+    "transfer": 164,
+    "door": "stair_door",
+    "handle": [2.48, 0.83, 1.05],
+    "shadow": [2.72, 0.51, 0.94],
+    "appear": 40
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "title": "The shadow on the door",
+      "start_frame": 0,
+      "end_frame": 72,
+      "action": "The mechanic reaches for the stair door and closes her hand on the handle, thinking nobody came to see her off. Behind her, the colleague holds out a paper crane without a word. Its shadow lands on the door beside her hand. Her grip loosens and she blinks. Her eyes go first, then her head, and she starts to turn.",
+      "prompt": "Hand-drawn anime, wide side-on two-shot, locked camera, quiet rooftop at dawn, low sun from screen left. On screen right a tall mechanic in a mustard work jacket, canvas tool bag slung from her left shoulder, reaches out and closes her right hand on the handle of a stair-house door, her back to the other person. On screen left her colleague, a slight young adult in oversized teal coveralls and a soft work cap, silently holds out a small white paper crane on the right palm. The crane's shadow fades in on the door beside the mechanic's hand. Her eyes drop to the shadow, her fingers loosen on the handle, and she blinks. Her eyes slide back first, then her head follows, and her hand slips off the handle as she begins to turn. Her eyes stay clearly visible in profile. No one speaks. Flat cel shading, cool blue shade, pale gold sunlight.",
+      "light": "dawn_sun",
+      "lighting_note": "The door is the brightest large surface, so the crane's shadow is the sharpest contrast in frame when it lands at frame 40. The mechanic's face is turned from the sun, with enough cool fill to read her eyes.",
+      "secondary_motion": [
+        "Tool bag swings once as she reaches the door and settles by frame 20.",
+        "Crane's wings tremble as the arm reaches full extension, settling by frame 50."
+      ],
+      "references": ["mechanic_sheet", "colleague_sheet", "rooftop_plate", "palette"],
+      "camera": {
+        "note": "Locked wide at chest height. Shows the offer before the mechanic knows about it. The mechanic is about 68% of frame height near 68% of frame width, the colleague about 72% near 14%. Handle near 74% and shadow near 82%, both clear of her body.",
+        "start": { "pos": [1.1, -4.6, 1.4], "look_at": [1.35, 0.4, 0.98], "fov": 45 },
+        "end": { "pos": [1.1, -4.6, 1.4], "look_at": [1.35, 0.4, 0.98], "fov": 45, "ease": "linear" }
+      },
+      "framing": [
+        { "cast": "mechanic", "from_frame": 0, "to_frame": 72 },
+        { "cast": "colleague", "from_frame": 0, "to_frame": 72 }
+      ],
+      "blocking": {
+        "mechanic": {
+          "start": {
+            "pos": [2.18, 0.81], "facing": 350, "look": 345, "pose": "stand",
+            "state": { "tool_bag": "left shoulder", "jacket": "closed", "right_hand": "empty" }
+          },
+          "via": [
+            { "frame": 44, "pos": [2.18, 0.81], "facing": 350, "look": 345, "pose": "stand" },
+            { "frame": 52, "pos": [2.18, 0.81], "facing": 350, "look": 331, "pose": "stand", "ease": "smooth" },
+            { "frame": 62, "pos": [2.18, 0.81], "facing": 350, "look": 331, "pose": "stand" }
+          ],
+          "end": {
+            "pos": [2.18, 0.81], "facing": 322, "look": 280, "pose": "stand", "ease": "in",
+            "state": { "tool_bag": "left shoulder", "jacket": "closed", "right_hand": "empty" }
+          }
+        },
+        "colleague": {
+          "start": {
+            "pos": [-0.1, 0.24], "facing": 14, "look": 6, "pose": "stand",
+            "state": { "crane": "right hand", "cap": "on" }
+          },
+          "end": {
+            "pos": [-0.1, 0.24], "facing": 14, "look": 6, "pose": "stand",
+            "state": { "crane": "right hand", "cap": "on" }
+          }
+        }
+      },
+      "beats": [
+        { "id": "mechanic_reaches", "frame": 0, "who": "mechanic", "kind": "action", "note": "Her right arm lifts from her side and her hand closes on the handle at frame 14. She wants to be gone before a goodbye gets hard, and thinks she is alone." },
+        { "id": "colleague_sees", "frame": 14, "who": "colleague", "kind": "attention", "target": "mechanic", "after": "mechanic_reaches", "note": "Sees her hand close on the handle: last chance. Crane still held close to the chest." },
+        { "id": "crane_offered", "frame": 24, "who": "colleague", "kind": "action", "after": "colleague_sees", "note": "Right arm extends at chest height, fully out at frame 40. The crane's shadow fades in from frame 30 and lands beside the handle at frame 40." },
+        { "id": "mechanic_reads_shadow", "frame": 46, "who": "mechanic", "kind": "attention", "target": "stair_door", "after": "crane_offered", "note": "Her eyes have just dropped to the shadow, and her head tips after them. Her grip loosens by frame 52 and she blinks at frame 54." },
+        { "id": "mechanic_eyes_lead", "frame": 57, "who": "mechanic", "kind": "action", "after": "mechanic_reads_shadow", "note": "Only her eyes move, sliding back past the camera side. Head and hand are still." },
+        { "id": "mechanic_turns", "frame": 62, "who": "mechanic", "kind": "action", "after": "mechanic_eyes_lead", "note": "Head follows the eyes, torso follows the head, and her hand slips off the handle." }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "The crane changes hands",
+      "start_frame": 72,
+      "end_frame": 192,
+      "action": "The mechanic finishes her turn into the sunlight and sees the crane, then who is holding it. She walks back. Her hand reaches, stops short and draws back a little. The colleague brings the crane the rest of the way, and it passes from palm to palm. Their hands part, the crane now hers, and she looks up.",
+      "prompt": "Hand-drawn anime, full-length two-shot from the same side, camera behind and to the right of the colleague. The tall mechanic in a mustard work jacket, canvas tool bag slung from her left shoulder, finishes turning away from the stair-house door, eyes first, and low dawn sunlight crosses her face. On screen left her colleague, a slight young adult in oversized teal coveralls and a soft work cap, stands still with a small white paper crane held out on the right palm. The mechanic looks at the crane, then at her colleague's face, and stays still for a breath. She walks back from screen right and stops within arm's reach, the camera drifting sideways with her and keeping her whole figure in frame, boots included, until she stops. Then the camera eases in to a waist-up two-shot as she raises her open right palm, hesitates short of the crane, and draws back slightly. Her colleague moves the crane toward her, their right palms meet, and the crane passes into her hand. The hands separate, the crane resting in the mechanic's palm and the other hand lowering empty. She lifts her eyes to her colleague's face. Both faces and both hands stay clearly visible. No one speaks. Flat cel shading, cool blue shade, pale gold sunlight.",
+      "light": "dawn_sun",
+      "lighting_note": "Same sun, same direction. Her face moves from shade into sun as she turns. When she stops close, the colleague's shadow reaches her chest, so keep both faces and the crane lit above it. The crane stays the only pure white.",
+      "secondary_motion": [
+        "Tool bag swings wide on the turn and settles by frame 108.",
+        "Tool bag sways with her steps, settling by frame 158.",
+        "Crane's wings stir as it changes hands, settling by frame 180.",
+        "Colleague's shoulders drop on a breath out from frame 176."
+      ],
+      "references": ["mechanic_sheet", "colleague_sheet", "rooftop_plate", "palette"],
+      "cut_in": {
+        "type": "cut",
+        "on": "mechanic's turn",
+        "note": "Cut mid-turn because the question changes from what stopped her to how she answers. The turn, both screen sides, the bag and the held-out crane carry across. The new angle opens her face and eyes to the camera."
+      },
+      "camera": {
+        "note": "Same side of the line, further left, aimed slightly down. Holds until frame 112 with the mechanic full figure at about 69% of frame height near 72% of frame width, the colleague near 24%. Then it tracks sideways with her walk, keeping her head and boots in frame through frame 147. The push starts at frame 145, as she stops, and settles at frame 164 as the palms meet: waist-up, colleague near 32%, mechanic near 65%, palms at centre.",
+        "start": { "pos": [-1.15, -4.05, 1.4], "look_at": [1.0, 0.57, 0.8], "fov": 42 },
+        "via": [
+          { "frame": 112, "pos": [-1.15, -4.05, 1.4], "look_at": [1.0, 0.57, 0.8], "fov": 42 },
+          { "frame": 145, "pos": [-0.65, -4.05, 1.4], "look_at": [0.45, 0.4, 0.87], "fov": 42, "ease": "smooth" },
+          { "frame": 164, "pos": [0.1, -2.6, 1.38], "look_at": [0.3, 0.33, 1.22], "fov": 42, "ease": "smooth" }
+        ],
+        "end": { "pos": [0.1, -2.6, 1.38], "look_at": [0.3, 0.33, 1.22], "fov": 42, "ease": "linear" }
+      },
+      "framing": [
+        { "cast": "mechanic", "from_frame": 72, "to_frame": 192 },
+        { "cast": "colleague", "from_frame": 72, "to_frame": 192 }
+      ],
+      "blocking": {
+        "mechanic": {
+          "start": {
+            "pos": [2.18, 0.81], "facing": 322, "look": 280, "pose": "stand",
+            "state": { "tool_bag": "left shoulder", "jacket": "closed", "right_hand": "empty" }
+          },
+          "via": [
+            { "frame": 86, "pos": [2.18, 0.81], "facing": 240, "look": 202, "pose": "stand", "ease": "out" },
+            { "frame": 98, "pos": [2.18, 0.81], "facing": 194, "look": 202, "pose": "stand", "ease": "smooth" },
+            { "frame": 112, "pos": [2.18, 0.81], "facing": 194, "look": 202, "pose": "stand" },
+            { "frame": 148, "pos": [0.67, 0.43], "facing": 194, "look": 202, "pose": "stand", "ease": "smooth" }
+          ],
+          "end": {
+            "pos": [0.67, 0.43], "facing": 194, "look": 202, "pose": "stand",
+            "state": { "tool_bag": "left shoulder", "jacket": "closed", "right_hand": "paper crane" }
+          }
+        },
+        "colleague": {
+          "start": {
+            "pos": [-0.1, 0.24], "facing": 14, "look": 6, "pose": "stand",
+            "state": { "crane": "right hand", "cap": "on" }
+          },
+          "end": {
+            "pos": [-0.1, 0.24], "facing": 14, "look": 6, "pose": "stand",
+            "state": { "crane": "given to the mechanic", "cap": "on" }
+          }
+        }
+      },
+      "beats": [
+        { "id": "mechanic_sees", "frame": 86, "who": "mechanic", "kind": "attention", "target": "colleague", "after": "mechanic_turns", "note": "Her eyes reach the crane before her head arrives, then lift to who is holding it by frame 95. Feet finish the turn by frame 98, then she stands still: someone came after all." },
+        { "id": "mechanic_returns", "frame": 112, "who": "mechanic", "kind": "action", "after": "mechanic_sees", "note": "Walks 1.56 m back in 36 frames, about 1 m/s. Her right hand starts to rise at frame 142, over the last step." },
+        { "id": "mechanic_hesitates", "frame": 148, "who": "mechanic", "kind": "action", "after": "mechanic_returns", "note": "Stops within arm's reach. Her open palm halts short of the crane at frame 152 and draws back slightly until frame 157." },
+        { "id": "colleague_meets", "frame": 154, "who": "colleague", "kind": "action", "after": "mechanic_hesitates", "note": "Sees her falter and carries the crane toward her hand. She commits at frame 157." },
+        { "id": "crane_passes", "frame": 164, "who": "mechanic", "kind": "action", "after": "colleague_meets", "note": "Right palms meet and the crane passes to her. They stay in contact until frame 168 while her fingers close around it." },
+        { "id": "hands_part", "frame": 168, "who": "colleague", "kind": "action", "after": "crane_passes", "note": "Hands separate, clear of each other by frame 175. The crane stays with her and the empty hand lowers." },
+        { "id": "mechanic_looks_up", "frame": 174, "who": "mechanic", "kind": "attention", "target": "colleague", "after": "hands_part", "note": "Her eyes lift from the crane to the colleague's face by frame 179. Hold to the end." }
+      ]
+    }
+  ]
+}
