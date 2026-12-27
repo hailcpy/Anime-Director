@@ -1,0 +1,38 @@
+# Private plans
+/plans/
+
+# Build outputs
+/build/
+/dist/
+*.egg-info/
+
+# Generated media
+/renders/
+/outputs/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.gif
+*.wav
+*.mp3
+
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.*

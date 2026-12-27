@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "title": "Crossing Guard",
+  "logline": "On a wet night street, a courier at full run meets one raised white glove.",
+  "fps": 24,
+  "duration_seconds": 8,
+  "total_frames": 192,
+  "aspect": [16, 9],
+  "cast": {
+    "courier": {
+      "name": "Courier",
+      "height": 1.68,
+      "color": "#ff7f5c",
+      "silhouette": "pack",
+      "description": "Lean night courier, short dark hair, cropped rust jacket, loose scarf, square parcel strapped high on the back."
+    },
+    "guard": {
+      "name": "Guard",
+      "height": 1.8,
+      "color": "#62c6f2",
+      "silhouette": "cap",
+      "description": "Broad, unhurried crossing guard, peaked cap, long navy raincoat, reflective vest, one white glove on the right hand."
+    }
+  },
+  "set": {
+    "bounds": [-15, -13.5, 10, 6.5],
+    "notes": "One straight street running left to right. World is in metres: x = screen right, y = away from the cameras, z = up.",
+    "props": [
+      { "id": "facades", "type": "facade", "a": [-15, 5.2], "b": [10, 5.2], "height": 7, "label": "Shuttered shops" },
+      { "id": "far_kerb", "type": "kerb", "a": [-15, 2.6], "b": [10, 2.6], "height": 0, "label": "Far kerb" },
+      { "id": "near_kerb", "type": "kerb", "a": [-15, -2.6], "b": [10, -2.6], "height": 0, "label": "Near kerb" },
+      { "id": "barrier", "type": "barrier", "a": [6, -1.6], "b": [6, 1.6], "height": 1, "label": "Barrier" }
+    ]
+  },
+  "axis": {
+    "a": [-15, 0],
+    "b": [10, 0],
+    "note": "Line of action follows the courier's run. Both cameras stay on the near side (negative y), so the run always reads left to right."
+  },
+  "lights": {
+    "night_sodium": {
+      "key": { "label": "Sodium streetlamp", "pos": [5.2, 3.4, 5], "color": "#ffb35c", "kelvin": 2200 },
+      "fill": { "label": "Cool skyglow", "color": "#4a5f94", "kelvin": 7500 },
+      "note": "Lamp is fixed above the far kerb beside the barrier. Warm rim from upper screen right, shadows fall left and toward camera."
+    }
+  },
+  "reference_slots": [
+    { "id": "courier_sheet", "role": "character", "cast": "courier", "brief": "Turnaround plus running and braking poses. Parcel and scarf visible.", "file": null },
+    { "id": "guard_sheet", "role": "character", "cast": "guard", "brief": "Turnaround plus raised-glove pose. Glove is on the right hand.", "file": null },
+    { "id": "street_plate", "role": "location", "brief": "Empty night street with barrier, lamp and shuttered shops from the near side.", "file": null },
+    { "id": "palette", "role": "style", "brief": "Flat cel shading, ink blue shadows, one sodium amber key, thin clean line.", "file": null }
+  ],
+  "shots": [
+    {
+      "id": "s01",
+      "title": "The run, the glove",
+      "start_frame": 0,
+      "end_frame": 84,
+      "action": "The courier sprints right through puddles. The truck reveals the guard at the barrier, who spots the runner and lifts a white glove.",
+      "prompt": "Hand-drawn anime, wide side-on tracking shot, wet night street under one sodium streetlamp. A lean courier in a rust jacket with a square parcel on the back runs steadily from left to right. The camera trucks right at running pace and reveals a crossing guard in a navy raincoat standing behind a striped barrier. The guard notices the runner, then raises a white-gloved right hand, palm out. The courier has not reacted yet and keeps running. Flat cel shading, ink blue shadows, warm amber rim light.",
+      "light": "night_sodium",
+      "lighting_note": "Courier starts in cool skyglow and gains an amber rim while nearing the lamp. The lamp itself never changes.",
+      "secondary_motion": [
+        "Scarf tail streams left, two frames behind each stride.",
+        "Parcel bounces a beat after the hips.",
+        "Puddle reflections break under each footfall.",
+        "Guard's coat hem swings once as the arm rises."
+      ],
+      "references": ["courier_sheet", "guard_sheet", "street_plate", "palette"],
+      "camera": {
+        "note": "Wide truck right on a level rail, 12 m from the run line.",
+        "start": { "pos": [-7.6, -12, 1.7], "look_at": [-7.6, 0, 1.4], "fov": 60 },
+        "end": { "pos": [3.2, -12, 1.7], "look_at": [3.2, 0, 1.4], "fov": 60, "ease": "linear" }
+      },
+      "framing": [
+        { "cast": "courier", "from_frame": 0, "to_frame": 84 },
+        { "cast": "guard", "from_frame": 62, "to_frame": 84 }
+      ],
+      "blocking": {
+        "courier": {
+          "start": {
+            "pos": [-12.6, 0], "facing": 0, "look": 0, "pose": "run",
+            "state": { "parcel": "strapped to back", "scarf": "loose over right shoulder", "hood": "down" }
+          },
+          "end": {
+            "pos": [0, 0], "facing": 0, "look": 0, "pose": "run", "ease": "linear",
+            "state": { "parcel": "strapped to back", "scarf": "loose over right shoulder", "hood": "down" }
+          }
+        },
+        "guard": {
+          "start": {
+            "pos": [6.8, 1], "facing": 188, "look": 188, "pose": "stand",
+            "state": { "glove": "white, right hand", "vest": "fastened", "cap": "on" }
+          },
+          "via": [
+            { "frame": 66, "pos": [6.8, 1], "facing": 188, "look": 188, "pose": "stand" }
+          ],
+          "end": {
+            "pos": [6.8, 1], "facing": 188, "look": 188, "pose": "signal", "ease": "smooth",
+            "state": { "glove": "white, right hand", "vest": "fastened", "cap": "on" }
+          }
+        }
+      },
+      "beats": [
+        { "id": "courier_runs", "frame": 0, "who": "courier", "kind": "action", "note": "Runs right at a steady 3.6 m/s." },
+        { "id": "guard_spots", "frame": 62, "who": "guard", "kind": "attention", "target": "courier", "after": "courier_runs", "note": "Guard's eyes settle on the runner." },
+        { "id": "hand_raise", "frame": 66, "who": "guard", "kind": "action", "after": "guard_spots", "note": "White glove rises, palm out. It peaks exactly on the cut." }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "The stop, the look",
+      "start_frame": 84,
+      "end_frame": 192,
+      "action": "The courier reads the signal, digs in and stops 1.5 m short of the barrier, then looks up to the guard. The glove never wavers.",
+      "prompt": "Hand-drawn anime, medium two-shot from the same side of the street, slow push in. The crossing guard on screen right holds a white-gloved palm up behind a striped barrier. The running courier on screen left sees the signal, leans back, plants both feet and skids to a stop just short of the barrier. Out of breath, the courier turns and looks up to meet the guard's eyes. Hold on the quiet look. Flat cel shading, ink blue shadows, same amber streetlamp above the far kerb.",
+      "light": "night_sodium",
+      "lighting_note": "Same lamp, same place. The courier stops inside its pool, so the face is readable for the closing look.",
+      "secondary_motion": [
+        "Scarf overshoots forward on the stop, then falls back by frame 146.",
+        "Parcel slides up the shoulders during the brake and drops at full stop.",
+        "A thin sheet of water fans ahead of the shoes and settles.",
+        "Breath mist and shoulder rise through the final hold."
+      ],
+      "references": ["courier_sheet", "guard_sheet", "street_plate", "palette"],
+      "cut_in": {
+        "type": "cut",
+        "on": "raised hand",
+        "note": "Hard cut as the glove peaks. The hand, both positions and the courier's stride carry straight across, and the closer size makes the signal land."
+      },
+      "camera": {
+        "note": "Closer three-quarter two-shot, slow push in, still on the near side.",
+        "start": { "pos": [0.2, -7.5, 1.5], "look_at": [2.85, 0.6, 1.2], "fov": 54 },
+        "end": { "pos": [1.6, -5.6, 1.45], "look_at": [5.6, 0.6, 1.2], "fov": 46, "ease": "smooth" }
+      },
+      "framing": [
+        { "cast": "courier", "from_frame": 84, "to_frame": 192 },
+        { "cast": "guard", "from_frame": 84, "to_frame": 192 }
+      ],
+      "blocking": {
+        "courier": {
+          "start": {
+            "pos": [0, 0], "facing": 0, "look": 0, "pose": "run",
+            "state": { "parcel": "strapped to back", "scarf": "loose over right shoulder", "hood": "down" }
+          },
+          "via": [
+            { "frame": 90, "pos": [0.9, 0], "facing": 0, "look": 0, "pose": "run" },
+            { "frame": 96, "pos": [1.8, 0], "facing": 0, "look": 11, "pose": "run" },
+            { "frame": 132, "pos": [4.5, 0], "facing": 0, "look": 0, "pose": "brake", "ease": "out" },
+            { "frame": 148, "pos": [4.5, 0], "facing": 12, "look": 24, "pose": "winded", "ease": "smooth" }
+          ],
+          "end": {
+            "pos": [4.5, 0], "facing": 12, "look": 24, "pose": "winded",
+            "state": { "parcel": "strapped to back", "scarf": "loose over right shoulder", "hood": "down" }
+          }
+        },
+        "guard": {
+          "start": {
+            "pos": [6.8, 1], "facing": 188, "look": 188, "pose": "signal",
+            "state": { "glove": "white, right hand", "vest": "fastened", "cap": "on" }
+          },
+          "via": [
+            { "frame": 132, "pos": [6.8, 1], "facing": 188, "look": 203, "pose": "signal", "ease": "smooth" }
+          ],
+          "end": {
+            "pos": [6.8, 1], "facing": 188, "look": 203, "pose": "signal",
+            "state": { "glove": "white, right hand", "vest": "fastened", "cap": "on" }
+          }
+        }
+      },
+      "beats": [
+        { "id": "courier_sees", "frame": 92, "who": "courier", "kind": "attention", "target": "guard", "after": "hand_raise", "note": "Eyes flick to the raised glove, still at full stride." },
+        { "id": "courier_brakes", "frame": 96, "who": "courier", "kind": "action", "after": "courier_sees", "note": "Leans back and digs in. Eyes drop to the barrier." },
+        { "id": "courier_stops", "frame": 132, "who": "courier", "kind": "action", "after": "courier_brakes", "note": "Full stop, 1.5 m short of the barrier." },
+        { "id": "courier_looks", "frame": 148, "who": "courier", "kind": "attention", "target": "guard", "after": "courier_stops", "note": "Looks up and meets the guard's eyes. Hold to the end." }
+      ]
+    }
+  ]
+}
