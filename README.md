@@ -4,6 +4,8 @@ Plan a short anime scene as a JSON file, review it as a silent storyboard, then 
 
 This is a first prototype, designed for two actors at 24 fps. The recommended length is 192 frames (8 seconds), as in the example. It does not render video.
 
+For action scenes, see [Directing a fast anime fight in MiniMax H3](docs/h3-fight-recipe.md) for a sample prompt and the ComfyUI settings we used.
+
 ## Try it
 
 You need Python 3.10 or newer. There is nothing to install, and the board needs no network. From the repo root:
